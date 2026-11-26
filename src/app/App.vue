@@ -6,6 +6,7 @@ import { keyboardIntent, PlayerControls } from "@/features/player";
 import { PatrolPanel } from "@/features/patrol";
 import { AlertPanel, visibleCells } from "@/features/alert";
 import { EventLog, MissionPanel, phaseLabels } from "@/features/mission";
+import { RelayPanel } from "@/features/relay";
 import type { Command, Stance } from "@/shared/world";
 import { applyCommand, startSession } from "./session";
 
@@ -15,6 +16,10 @@ const mapGuards = computed(() => session.value.guards.map((guard) => ({
   id: guard.route.id, cell: guard.cell, facing: guard.facing, mode: guard.mode, target: guard.target
 })));
 const visibility = computed(() => visibleCells(archive, mapGuards.value));
+const latestRelay = computed(() => session.value.relay.at(-1) ?? null);
+const relayPaths = computed(() => latestRelay.value?.plans.map((plan) => ({
+  id: plan.directiveId, path: plan.path, reachable: plan.reachable
+})) ?? []);
 
 function send(command: Command) {
   session.value = applyCommand(session.value, command);
@@ -52,7 +57,7 @@ onUnmounted(() => window.removeEventListener("keydown", onKeydown));
     <div class="workspace-columns">
       <section class="board" aria-label="行动区">
         <SceneMap :level="archive" :player="session.actor" :guards="mapGuards" :visibility="visibility"
-          :secured="session.objective.securedAt !== null" />
+          :secured="session.objective.securedAt !== null" :relay-paths="relayPaths" />
         <MapLegend />
         <PlayerControls :actor="session.actor" :finished="finished" @command="send" @stance="setStance" />
         <p v-if="finished" class="outcome" :class="session.objective.phase" role="status">{{ phaseLabels[session.objective.phase] }}</p>
@@ -61,6 +66,7 @@ onUnmounted(() => window.removeEventListener("keydown", onKeydown));
         <MissionPanel :objective="session.objective" />
         <AlertPanel :readings="session.readings" />
         <PatrolPanel :guards="session.guards" />
+        <RelayPanel :turn="session.turn" :directives="session.directives" :latest="latestRelay" />
         <EventLog :events="session.log" />
       </aside>
     </div>

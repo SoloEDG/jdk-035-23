@@ -1,12 +1,18 @@
 import type { Cell, Direction } from "./grid";
 
-export type Terrain = "floor" | "wall" | "shelf" | "metal" | "mat";
+export type Terrain = "floor" | "wall" | "shelf" | "metal" | "mat" | "relay";
 
 export interface GuardRoute {
   readonly id: string;
   readonly label: string;
   readonly facing: Direction;
   readonly points: readonly Cell[];
+}
+
+export interface SignalPillar {
+  readonly id: string;
+  readonly label: string;
+  readonly cell: Cell;
 }
 
 export interface Level {
@@ -18,15 +24,27 @@ export interface Level {
   readonly objective: Cell;
   readonly exit: Cell;
   readonly routes: readonly GuardRoute[];
+  readonly pillars: readonly SignalPillar[];
 }
 
 export type Stance = "crouch" | "walk" | "dash";
 export type Command = { type: "move"; direction: Direction } | { type: "wait" };
 export type GuardMode = "patrol" | "investigate" | "search" | "return";
 
+export type ClueSource = "sight" | "sound";
+
 export interface Clue {
   readonly cell: Cell;
-  readonly source: "sight" | "sound";
+  readonly source: ClueSource;
+}
+
+/** 守卫已接下的最新情报；较新的目击会覆盖较旧的听声。 */
+export interface GuardBriefing {
+  readonly directiveId: string;
+  readonly from: string;
+  readonly cell: Cell;
+  readonly source: ClueSource;
+  readonly issuedAt: number;
 }
 
 export interface Footstep {

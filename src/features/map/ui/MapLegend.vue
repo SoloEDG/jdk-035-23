@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Cpu, Flag, Radio } from "lucide-vue-next";
+import { Cpu, Flag, Radio, RadioTower } from "lucide-vue-next";
 import { terrainRules } from "../model/terrain";
 </script>
 
@@ -8,10 +8,12 @@ import { terrainRules } from "../model/terrain";
     <li><i class="legend-token player-token" />玩家</li>
     <li><i class="legend-token guard-token" />守卫</li>
     <li><i class="legend-token sight-token" />视野</li>
+    <li><i class="legend-token relay-token" />传讯路线</li>
     <li><i class="legend-token metal" />{{ terrainRules.metal.label }}</li>
     <li><i class="legend-token mat" />{{ terrainRules.mat.label }}</li>
     <li><Cpu />档案核心</li>
     <li><Flag />撤离点</li>
     <li><Radio />调查点</li>
+    <li><RadioTower class="pillar-token" />传讯柱</li>
   </ul>
 </template>

@@ -31,12 +31,16 @@ function occluded(level: Level, start: Cell, end: Cell) {
   return false;
 }
 
+export function lineOfSight(level: Level, origin: Cell, target: Cell, range = 5) {
+  return (target.x - origin.x) ** 2 + (target.y - origin.y) ** 2 <= range ** 2
+    && !occluded(level, origin, target);
+}
+
 export function canSee(level: Level, origin: Cell, facing: Direction, target: Cell) {
   const facingVector = directions[facing];
   const dx = target.x - origin.x;
   const dy = target.y - origin.y;
   const forward = dx * facingVector.x + dy * facingVector.y;
   const side = dx * facingVector.y - dy * facingVector.x;
-  return forward > 0 && Math.abs(side) <= forward && dx ** 2 + dy ** 2 <= 25
-    && !occluded(level, origin, target);
+  return forward > 0 && Math.abs(side) <= forward && lineOfSight(level, origin, target);
 }

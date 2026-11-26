@@ -32,10 +32,22 @@ export function advanceGuards(level: Level, guards: readonly Guard[]): Guard[] {
   });
 }
 
-export function respondToClues(guards: readonly Guard[], readings: readonly GuardPerception[]): Guard[] {
+/**
+ * 守卫自身感知到线索时立刻转入调查，并把这条感知记为自己的当前情报；
+ * 中继交接会在同一轮稍后按新旧程度决定是否覆盖它。
+ */
+export function respondToClues(guards: readonly Guard[], readings: readonly GuardPerception[], turn: number): Guard[] {
   return guards.map((guard) => {
     const clue = readings.find((reading) => reading.id === guard.route.id)?.clue;
-    if (!clue || (guard.mode === "search" && sameCell(guard.cell, clue.cell))) return guard;
-    return { ...guard, mode: "investigate", target: clue.cell, searchLeft: 0 };
+    if (!clue) return guard;
+    if (guard.mode === "search" && sameCell(guard.cell, clue.cell)) return guard;
+    const briefing = {
+      directiveId: `${guard.route.id}-direct-${turn}`,
+      from: guard.route.id,
+      cell: clue.cell,
+      source: clue.source,
+      issuedAt: turn
+    };
+    return { ...guard, mode: "investigate", target: clue.cell, searchLeft: 0, briefing };
   });
 }
